@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Configurador Empresarial</string>
+    <string name="subtitle">Configura tu dispositivo para acceder a los recursos de la empresa de forma segura.</string>
+    <string name="ready">Listo para configurar</string>
+    <string name="btn_start">Iniciar configuración</string>
+    <string name="footer">Esta aplicación instala software de gestión corporativa.\nSolo para dispositivos autorizados.</string>
+</resources>
