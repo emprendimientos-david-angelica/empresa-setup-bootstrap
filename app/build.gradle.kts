@@ -1,7 +1,13 @@
-﻿plugins {
+﻿import java.util.Properties
+
+plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+val localProps = Properties()
+val localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) localProps.load(localPropsFile.inputStream())
 
 android {
     namespace = "com.pegasusinvesment.configurador"
@@ -17,13 +23,10 @@ android {
 
     signingConfigs {
         create("release") {
-            val props = java.util.Properties().also { p ->
-                p.load(rootProject.file("local.properties").inputStream())
-            }
             storeFile = file("../empresa-setup.jks")
-            storePassword = (props["STORE_PASSWORD"] as String?) ?: System.getenv("STORE_PASSWORD")
-            keyAlias = (props["KEY_ALIAS"] as String?) ?: System.getenv("KEY_ALIAS")
-            keyPassword = (props["KEY_PASSWORD"] as String?) ?: System.getenv("KEY_PASSWORD")
+            storePassword = (localProps["STORE_PASSWORD"] as? String) ?: System.getenv("STORE_PASSWORD") ?: ""
+            keyAlias    = (localProps["KEY_ALIAS"]      as? String) ?: System.getenv("KEY_ALIAS")      ?: ""
+            keyPassword = (localProps["KEY_PASSWORD"]   as? String) ?: System.getenv("KEY_PASSWORD")   ?: ""
         }
     }
 
