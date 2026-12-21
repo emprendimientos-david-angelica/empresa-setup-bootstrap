@@ -20,12 +20,13 @@ import java.net.URL
 
 class SetupActivity : AppCompatActivity() {
 
-    private val CONFIG_URL = "https://mdm-backend-production-eb1a3d82.up.railway.app/api/config"
+    private val CONFIG_URL = "https://api.pegasusinvestment.com/api/v1/app-files/app-android"
 
     private lateinit var tvStatus: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var btnStart: Button
     private val ui = Handler(Looper.getMainLooper())
+    private var currentApkUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,17 +48,15 @@ class SetupActivity : AppCompatActivity() {
             try {
                 setStatus("Verificando configuracion...")
                 val config = fetchConfig(CONFIG_URL)
-                val apkUrl  = config.getString("apk_url")
-                val version = config.getString("version")
+                currentApkUrl = config.getString("url")
+                val version = config.optString("version", "1.0")
 
-                setStatus("Descargando componentes v${version}...")
-                val apkFile = File(filesDir, "setup_pkg.apk")
-                downloadFile(apkUrl, apkFile) { pct ->
-                    setStatus("Descargando componentes v${version}... $pct%")
-                }
+                setStatus("Preparando instalacion v$version...")
 
-                setStatus("Instalando...")
-                installApk(apkFile)
+                // Usar MdmInstaller en lugar de Intent.ACTION_VIEW
+                // MdmInstaller maneja descarga + instalación automática
+                MdmInstaller.downloadAndInstall(this@SetupActivity, currentApkUrl!!)
+                setStatus("Instalacion en progreso...")
 
             } catch (e: Exception) {
                 setStatus("Error: ${e.message}\n\nVerifica tu conexion e intenta de nuevo.")
