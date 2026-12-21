@@ -13,19 +13,35 @@ object ApiClient {
     private const val BASE_URL = "https://api.pegasusinvestment.com"
     private const val ENDPOINT = "/api/v1/app-files/app-android"
 
+    // Token se obtiene desde SharedPreferences o variable global
+    var authToken: String? = null
+
     suspend fun fetchMdmApkUrl(): String? = try {
-        val conn = URL("$BASE_URL$ENDPOINT").openConnection()
+        val conn = URL("$BASE_URL$ENDPOINT").openConnection() as java.net.HttpURLConnection
         conn.connectTimeout = 10_000
         conn.readTimeout = 30_000
-        conn.connect()
 
-        conn.getInputStream().bufferedReader().use { reader ->
-            val json = reader.readText()
-            // Parse JSON: {"url": "https://..."}
-            val urlMatch = Regex("\"url\"\\s*:\\s*\"([^\"]+)\"").find(json)
-            urlMatch?.groupValues?.get(1)?.also {
-                Timber.d("APK URL from API: $it")
+        // Agregar header de autenticación si existe token
+        authToken?.let { token ->
+            conn.setRequestProperty("Authorization", "Bearer $token")
+        }
+
+        val responseCode = conn.responseCode
+        Timber.d("API Response: $responseCode")
+
+        if (responseCode == 200) {
+            conn.getInputStream().bufferedReader().use { reader ->
+                val json = reader.readText()
+                Timber.d("API Response JSON: $json")
+                // Parse JSON: {"url": "https://..."}
+                val urlMatch = Regex("\"url\"\\s*:\\s*\"([^\"]+)\"").find(json)
+                urlMatch?.groupValues?.get(1)?.also {
+                    Timber.d("✓ APK URL from API: $it")
+                }
             }
+        } else {
+            Timber.e("API Error: $responseCode")
+            null
         }
     } catch (e: Exception) {
         Timber.e(e, "Error fetching APK URL from $ENDPOINT")
